@@ -5,7 +5,7 @@ Unit Terapi Carakerja, Hospital Miri, Sarawak · Bahasa Melayu / English · Asia
 
 > **Status: pre-production.** This system must be reviewed and approved by Hospital Miri ICT and hospital management before it holds real patient data. No legal or institutional compliance (e.g. PDPA 2010, MOH ICT policy) is claimed.
 
-> **Demo mode.** Until the `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` repository secrets are set, the GitHub Pages workflow publishes a **demo build**: it runs entirely in the browser with fictional data only (login `demo@otcare.demo` / `demo1234`, data kept in that browser's localStorage). Never enter real patient information into the demo. Once both secrets are added, the next deploy publishes the live Supabase-backed app instead. Run the demo locally with `VITE_DEMO_MODE=true npm run dev`, or build a single offline file with `npm run build:demo`.
+> **Demo mode.** A browser-only demo with fictional data exists for local testing only (`VITE_DEMO_MODE=true npm run dev`, or `npm run build:demo` for a single offline file; login `demo@otcare.demo` / `demo1234`). The GitHub Pages workflow always builds the live Supabase app with demo mode off, and fails if the Supabase secrets are missing.
 
 ---
 

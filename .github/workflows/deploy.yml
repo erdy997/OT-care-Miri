@@ -25,24 +25,21 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - name: Choose build mode
-        id: mode
+      - name: Check required secrets
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
         run: |
-          if [ -n "$VITE_SUPABASE_URL" ] && [ -n "$VITE_SUPABASE_ANON_KEY" ]; then
-            echo "demo=false" >> "$GITHUB_OUTPUT"
-            echo "Supabase secrets found: building the live app."
-          else
-            echo "demo=true" >> "$GITHUB_OUTPUT"
-            echo "::warning::Supabase secrets not set, so the DEMO build (fictional data, browser-only) is published. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in Settings > Secrets and variables > Actions to publish the live app."
+          if [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_ANON_KEY" ]; then
+            echo "::error::Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in Settings > Secrets and variables > Actions."
+            exit 1
           fi
       - name: Build
         env:
           VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
           VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
-          VITE_DEMO_MODE: ${{ steps.mode.outputs.demo }}
+          # The published site is always the live app, never the demo.
+          VITE_DEMO_MODE: 'false'
           # Served from https://<user>.github.io/<repo>/ — set the repository variable
           # VITE_BASE_PATH to "/" if you use a custom domain.
           VITE_BASE_PATH: ${{ vars.VITE_BASE_PATH || format('/{0}/', github.event.repository.name) }}
