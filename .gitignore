@@ -1,0 +1,16 @@
+node_modules/
+dist/
+coverage/
+*.log
+.DS_Store
+.vscode/
+.idea/
+# Environment files – never commit credentials
+.env
+.env.*
+!.env.example
+# Never commit exports that may contain patient data
+*.xlsx
+*.pdf
+exports/
+dist-demo/

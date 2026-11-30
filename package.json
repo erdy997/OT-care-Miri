@@ -1,0 +1,50 @@
+{
+  "name": "ot-care-hospital-miri",
+  "private": true,
+  "version": "1.0.0",
+  "description": "OT CARE \u2013 Hospital Miri: Occupational Therapy Appointment, Attendance & Management System",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:db": "bash database/tests/run_db_tests.sh",
+    "lint": "tsc -b --noEmit",
+    "db:bundle": "bash scripts/build-setup-sql.sh",
+    "build:demo": "VITE_DEMO_MODE=true VITE_SINGLE_FILE=true VITE_BASE_PATH=./ vite build --outDir dist-demo"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.119.2",
+    "exceljs": "^4.4.0",
+    "jspdf": "^4.2.1",
+    "jspdf-autotable": "^5.0.9",
+    "lucide-react": "^1.82.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^7.18.7",
+    "recharts": "^3.11.1"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.13",
+    "@types/node": "^22.20.7",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^4.7.0",
+    "autoprefixer": "^10.7.0",
+    "jsdom": "^26.1.0",
+    "postcss": "^8.5.33",
+    "tailwindcss": "^3.4.19",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6",
+    "vite-plugin-singlefile": "^2.3.4",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "uuid": "^11.1.1"
+  }
+}
