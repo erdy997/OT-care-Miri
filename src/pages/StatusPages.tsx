@@ -24,7 +24,7 @@ export function ConfigMissingPage() {
 
 export function NotAuthorisedPage() {
   const { t } = useI18n();
-  const { email } = useAuth();
+  const { email, authError } = useAuth();
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-100 px-4">
       <div className="card max-w-lg space-y-3 p-6">
@@ -37,9 +37,19 @@ export function NotAuthorisedPage() {
             `Akaun ${email ?? ''} berjaya log masuk tetapi tiada dalam senarai OT CARE yang dibenarkan. Minta pentadbir sistem menambahnya ke jadual authorised_users.`,
           )}
         </p>
-        <Button variant="secondary" onClick={() => void signOut()}>
-          {t('Log out', 'Log keluar')}
-        </Button>
+        {authError && (
+          <div className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
+            <p className="font-medium">{t('The database could not be checked:', 'Pangkalan data tidak dapat disemak:')}</p>
+            <p className="mt-1 break-words font-mono text-xs">{authError}</p>
+            <p className="mt-1">{t('This usually means database/setup_all.sql has not been run in this Supabase project.', 'Ini biasanya bermaksud database/setup_all.sql belum dijalankan dalam projek Supabase ini.')}</p>
+          </div>
+        )}
+        <div className="flex flex-wrap gap-2">
+          <Button onClick={() => window.location.reload()}>{t('Check again', 'Semak semula')}</Button>
+          <Button variant="secondary" onClick={() => void signOut()}>
+            {t('Log out', 'Log keluar')}
+          </Button>
+        </div>
       </div>
     </div>
   );

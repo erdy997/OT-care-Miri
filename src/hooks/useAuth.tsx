@@ -9,12 +9,15 @@ interface AuthValue {
   status: AuthStatus;
   session: Session | null;
   email: string | null;
+  /** Database error from the authorisation check, if it failed rather than returning "no". */
+  authError?: string | null;
 }
 
 const AuthContext = createContext<AuthValue>({ status: 'loading', session: null, email: null });
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
+  const [authError, setAuthError] = useState<string | null>(null);
   const [status, setStatus] = useState<AuthStatus>(isSupabaseConfigured ? 'loading' : 'signed_out');
 
   useEffect(() => {
@@ -30,9 +33,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       try {
         const ok = await checkAuthorised(s.user.id);
-        if (!cancelled) setStatus(ok ? 'ready' : 'unauthorised');
-      } catch {
-        if (!cancelled) setStatus('unauthorised');
+        if (!cancelled) {
+          setAuthError(null);
+          setStatus(ok ? 'ready' : 'unauthorised');
+        }
+      } catch (e) {
+        if (!cancelled) {
+          const msg = (e as { message?: string; code?: string })?.message ?? String(e);
+          const code = (e as { code?: string })?.code;
+          setAuthError(code ? `${code}: ${msg}` : msg);
+          setStatus('unauthorised');
+        }
       }
     };
 
@@ -52,7 +63,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  return <AuthContext.Provider value={{ status, session, email: session?.user.email ?? null }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ status, session, email: session?.user.email ?? null, authError }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth() {
