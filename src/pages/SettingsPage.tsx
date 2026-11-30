@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Save, ShieldAlert, UserPlus } from 'lucide-react';
+import { Copy, Link2, Save, ShieldAlert, UserPlus } from 'lucide-react';
 import { useI18n } from '@/i18n';
 import { useAppData } from '@/hooks/useAppData';
 import { useAuth } from '@/hooks/useAuth';
@@ -11,6 +11,8 @@ import { PageHeader } from '@/components/PageHeader';
 import { saveSetting } from '@/services/settings';
 import { addStaff, listStaff, setStaffActive } from '@/services/staff';
 import { listAuditLogs } from '@/services/audit';
+import { signIn } from '@/services/auth';
+import { buildClinicLink } from '@/services/clinicLink';
 import { friendlyError } from '@/utils/errors';
 import { formatTimestamp, timeToMinutes } from '@/utils/time';
 
@@ -40,6 +42,32 @@ export default function SettingsPage() {
   const audit = useAsync(() => listAuditLogs({ limit: 50 }), []);
   const [newName, setNewName] = useState('');
   const [newDesig, setNewDesig] = useState('');
+  const [linkPw, setLinkPw] = useState('');
+  const [clinicLink, setClinicLink] = useState('');
+  const [linkBusy, setLinkBusy] = useState(false);
+
+  const makeLink = async () => {
+    if (!email || !linkPw) return toast('error', t('Enter the unit account password.', 'Masukkan kata laluan akaun unit.'));
+    setLinkBusy(true);
+    try {
+      await signIn(email, linkPw); // confirms the password is correct
+      setClinicLink(buildClinicLink(email, linkPw));
+      setLinkPw('');
+    } catch {
+      toast('error', t('That password is not correct.', 'Kata laluan itu tidak betul.'));
+    } finally {
+      setLinkBusy(false);
+    }
+  };
+
+  const copyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(clinicLink);
+      toast('success', t('Clinic link copied.', 'Pautan klinik disalin.'));
+    } catch {
+      toast('error', t('Copy failed. Select the link and copy it manually.', 'Gagal menyalin. Pilih pautan dan salin secara manual.'));
+    }
+  };
 
   useEffect(() => {
     setStart(settings.operating_hours.start);
@@ -197,6 +225,33 @@ export default function SettingsPage() {
           </p>
           <p>{t('Always log out on shared computers. Sessions expire automatically according to Supabase Auth settings.', 'Sentiasa log keluar pada komputer dikongsi. Sesi tamat secara automatik mengikut tetapan Supabase Auth.')}</p>
           <p className="font-medium text-amber-800">{t('Pre-production system: requires approval by Hospital Miri ICT and hospital management before use with real patient data.', 'Sistem pra-pengeluaran: memerlukan kelulusan ICT Hospital Miri dan pengurusan hospital sebelum digunakan dengan data pesakit sebenar.')}</p>
+        </div>
+      </Card>
+
+      <Card title={<h2 className="flex items-center gap-2 text-sm font-semibold text-navy-900"><Link2 className="h-4 w-4 text-teal-700" /> {t('Clinic link (open without signing in)', 'Pautan klinik (buka tanpa log masuk)')}</h2>}>
+        <div className="space-y-3 text-sm text-slate-700">
+          <p>
+            {t(
+              'Staff who open this link are signed in automatically and stay signed in on that device. Treat the link like the password: share it only with unit staff through a private channel. To cancel all links, change the unit account password in Supabase, then make a new link here.',
+              'Staf yang membuka pautan ini akan log masuk secara automatik dan kekal log masuk pada peranti itu. Anggap pautan ini seperti kata laluan: kongsi hanya dengan staf unit melalui saluran peribadi. Untuk membatalkan semua pautan, tukar kata laluan akaun unit dalam Supabase, kemudian buat pautan baharu di sini.',
+            )}
+          </p>
+          <div className="flex flex-wrap items-end gap-2">
+            <Field label={t('Unit account password', 'Kata laluan akaun unit')} htmlFor="link-pw">
+              <Input id="link-pw" type="password" autoComplete="current-password" value={linkPw} onChange={(e) => setLinkPw(e.target.value)} />
+            </Field>
+            <Button icon={<Link2 className="h-4 w-4" />} loading={linkBusy} onClick={() => void makeLink()}>
+              {t('Make clinic link', 'Buat pautan klinik')}
+            </Button>
+          </div>
+          {clinicLink && (
+            <div className="flex flex-wrap items-center gap-2">
+              <Input aria-label={t('Clinic link', 'Pautan klinik')} readOnly value={clinicLink} onFocus={(e) => e.currentTarget.select()} className="min-w-0 flex-1" />
+              <Button variant="secondary" icon={<Copy className="h-4 w-4" />} onClick={() => void copyLink()}>
+                {t('Copy', 'Salin')}
+              </Button>
+            </div>
+          )}
         </div>
       </Card>
 

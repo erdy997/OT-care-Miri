@@ -7,6 +7,8 @@ Unit Terapi Carakerja, Hospital Miri, Sarawak · Bahasa Melayu / English · Asia
 
 > **Demo mode.** A browser-only demo with fictional data exists for local testing only (`VITE_DEMO_MODE=true npm run dev`, or `npm run build:demo` for a single offline file; login `demo@otcare.demo` / `demo1234`). The GitHub Pages workflow always builds the live Supabase app with demo mode off, and fails if the Supabase secrets are missing.
 
+> **Clinic link (no sign-in screen).** Settings → *Clinic link* turns the unit password into a bookmarkable link that signs staff in automatically and keeps them signed in on that device. The password travels only in the URL fragment (never sent to any server) and is removed from the address bar on load. Database security is unchanged. Anyone with the link can open the system, so share it privately; change the unit password in Supabase to cancel every link.
+
 ---
 
 ## 1. What it does
